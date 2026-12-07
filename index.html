@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#102a43">
-<title>Kuis XII ACP — Jaringan Komputer</title>
+<title>Kuis XII ACP — Pilih Mata Pelajaran</title>
 <style>
 :root{--navy:#102a43;--blue:#1769aa;--cyan:#dff3ff;--bg:#f3f7fb;--ink:#182b3a;--muted:#647789;--line:#dce6ef;--green:#168653;--red:#c43d4b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
@@ -13,6 +13,8 @@ header{background:linear-gradient(135deg,#102a43,#1769aa);color:white;padding:34
 h1{font-size:clamp(27px,5vw,42px);line-height:1.1;margin:10px 0}.hero p{color:#e3f2ff;margin:8px 0 0;line-height:1.6}
 main{max-width:850px;margin:-20px auto 50px;padding:0 14px}.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 10px 30px #17324d0c}
 .topline{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.pill{background:var(--cyan);color:#14527d;padding:7px 11px;border-radius:30px;font-size:12px;font-weight:700}
+select{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:10px;font:inherit;margin-top:8px;background:white;color:var(--ink);outline-color:var(--blue)}
+textarea{width:100%;min-height:120px;padding:13px 14px;border:1px solid var(--line);border-radius:10px;font:inherit;resize:vertical}
 input[type=text]{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:10px;font:inherit;margin-top:8px;outline-color:var(--blue)}
 .progress-wrap{height:8px;background:#e8eef4;border-radius:20px;overflow:hidden;margin:17px 0 8px}.progress{height:100%;width:0;background:#2385ca;transition:width .2s}
 #questionNo{font-size:13px;color:var(--muted);font-weight:700}#question{font-size:21px;line-height:1.45;margin:12px 0 18px}
@@ -30,12 +32,21 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 15px 28px}
 </style>
 </head>
 <body>
-<header><div class="hero"><div class="eyebrow">Latihan ujian • Kelas XII ACP</div><h1>Kuis Jaringan Komputer</h1><p>35 soal pilihan ganda tentang perangkat jaringan, VLAN, dan routing. Kerjakan, lihat nilai, lalu pelajari pembahasannya.</p></div></header>
+<header><div class="hero"><div class="eyebrow">Latihan ujian • Kelas XII ACP</div><h1 id="heroTitle">Kuis XII ACP</h1><p>Pilih mata pelajaran, kerjakan soal, pelajari pembahasan, dan lihat nilai akhirmu.</p></div></header>
 <main>
 <section class="panel" id="start">
- <div class="topline"><span class="pill">35 SOAL • PILIHAN GANDA</span><span class="pill">Bisa dibuka di HP & komputer</span></div>
- <label for="student" style="display:block;margin-top:18px;font-weight:700">Nama peserta (opsional)</label>
+ <div class="topline"><span class="pill" id="subjectPill">35 SOAL • PILIHAN GANDA</span><span class="pill">Bisa dibuka di HP & komputer</span></div>
+ 
+ <label for="subject" style="display:block;margin-top:18px;font-weight:700">Pilih Mata Pelajaran</label>
+ <select id="subject">
+   <option value="KK01">KK01 — Jaringan Komputer (35 Pilihan Ganda)</option>
+   <option value="KIDK">KIDK — Kewirausahaan & Produk (12 PG + 5 Esai)</option>
+ </select>
+ <p id="subjectInfo" style="color:var(--muted);font-size:13px;margin:6px 0 0">35 soal pilihan ganda tentang perangkat jaringan, VLAN, dan routing.</p>
+
+ <label for="student" style="display:block;margin-top:16px;font-weight:700">Nama peserta (opsional)</label>
  <input id="student" type="text" maxlength="50" placeholder="Masukkan nama kamu">
+ 
  <p style="color:var(--muted);font-size:14px;line-height:1.6">Pilih satu jawaban pada setiap soal. Setelah selesai, nilai dan pembahasan akan muncul di perangkatmu.</p>
  <button class="primary" id="begin">Mulai kuis</button>
 </section>
@@ -51,7 +62,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 15px 28px}
  <div class="review" id="review"></div>
 </section>
 </main>
-<footer>Kuis latihan XII ACP • Materi jaringan komputer</footer>
+<footer>Kuis latihan XII ACP • KK01 dan KIDK XII ACP</footer>
 <script>
 const questions = [
 {section:"Perangkat Jaringan",q:"Perangkat jaringan yang berfungsi menghubungkan beberapa komputer dalam satu jaringan LAN adalah ....",o:["Router","Switch","Repeater","Modem"],a:1,e:"Switch menghubungkan beberapa perangkat dalam satu jaringan LAN dan meneruskan data ke perangkat tujuan."},
@@ -90,23 +101,85 @@ const questions = [
 {section:"Routing",q:"Alamat 0.0.0.0/0 pada routing IPv4 biasanya menunjukkan ....",o:["Alamat loopback","Alamat broadcast","Default route","Alamat multicast"],a:2,e:"0.0.0.0/0 adalah prefix yang mencakup semua alamat IPv4 dan digunakan sebagai default route."},
 {section:"Routing",q:"Administrator memiliki VLAN 10 dan VLAN 20. Agar kedua VLAN dapat berkomunikasi, konfigurasi yang diperlukan adalah ....",o:["Mengaktifkan repeater pada kedua VLAN","Mengonfigurasi Inter-VLAN Routing pada router atau Layer 3 Switch","Mengganti semua kabel menjadi coaxial","Memberi kedua VLAN ID yang sama"],a:1,e:"Router atau Layer 3 Switch perlu dikonfigurasi untuk merutekan paket antara VLAN 10 dan VLAN 20."}
 ];
-let order=[],answers={},index=0,finished=false,student="";
+
+const kidkQuestions = [
+{section:"Perencanaan Produk",q:"Produk dapat diartikan sebagai sesuatu yang ditawarkan kepada konsumen untuk memenuhi ....",o:["Kebutuhan dan keinginan","Kegiatan produksi saja","Keuntungan produsen saja","Kebutuhan perusahaan","Kegiatan promosi"],a:0,e:"Produk ditawarkan kepada konsumen untuk memenuhi kebutuhan dan keinginan mereka."},
+{section:"Perencanaan Produk",q:"Produk yang dibuat dengan mempertimbangkan kebutuhan konsumen disebut produk yang....",o:["Tidak terencana","Berorientasi konsumen","Berorientasi biaya","Tidak memiliki tujuan","Bersifat sementara"],a:1,e:"Produk berorientasi konsumen dirancang berdasarkan kebutuhan dan keinginan calon pengguna."},
+{section:"Perencanaan Produk",q:"Sebelum membuat suatu produk, seorang pengusaha sebaiknya terlebih dahulu mengetahui ....",o:["Warna favorit dirinya","Kebutuhan dan keinginan pasar","Jumlah pesaing saja","Lokasi rumah konsumen","Jumlah karyawan pesaing"],a:1,e:"Memahami kebutuhan dan keinginan pasar membantu memastikan produk yang dibuat memiliki calon pengguna."},
+{section:"Sumber Ide Produk",q:"Seorang siswa melihat banyak temannya kesulitan membawa kabel charger yang berantakan. Ia kemudian memiliki ide membuat organizer kabel. Ide tersebut berasal dari ....",o:["Masalah konsumen","Promosi","Distribusi","Keuntungan","Harga pesaing"],a:0,e:"Kesulitan yang dialami calon pengguna merupakan masalah konsumen dan dapat menjadi sumber ide produk."},
+{section:"Nilai Produk",q:"Produk yang dibuat untuk menyelesaikan masalah tertentu konsumen memiliki nilai ....",o:["Jual saja","Manfaat","Produksi","Distribusi","Promosi"],a:1,e:"Nilai manfaat muncul karena produk membantu menyelesaikan masalah atau memenuhi kebutuhan konsumen."},
+{section:"Pengujian Produk",q:"Jika hasil pengujian menunjukkan produk mudah rusak, tindakan yang tepat adalah ....",o:["Mengabaikannya","Tetap menjualnya tanpa perubahan","Memperbaiki desain atau bahan produk","Mengurangi informasi produk","Menghentikan riset pasar"],a:2,e:"Hasil pengujian digunakan untuk menemukan kekurangan dan memperbaiki desain atau bahan agar kualitas produk meningkat."},
+{section:"Perencanaan Produk",q:"Salah satu faktor eksternal yang dapat memengaruhi perencanaan produk adalah ....",o:["Kebutuhan pasar","Kemampuan pribadi","Hobi pemilik usaha","Selera produsen","Keinginan karyawan"],a:0,e:"Kebutuhan pasar berasal dari luar diri produsen sehingga termasuk faktor eksternal."},
+{section:"Kesesuaian Produk dan Pasar",q:"Jika sebuah produk memiliki kualitas tinggi tetapi harga terlalu mahal bagi target konsumennya, maka masalah utamanya berkaitan dengan ....",o:["Kesesuaian produk dengan pasar","Warna produk","Nama perusahaan","Jumlah karyawan","Lokasi produksi"],a:0,e:"Produk perlu sesuai dengan kemampuan dan karakteristik target pasar, termasuk dari sisi harga."},
+{section:"Produk Digital",q:"Dalam merencanakan produk digital seperti aplikasi, salah satu hal yang perlu diperhatikan adalah ....",o:["Kebutuhan pengguna","Kemudahan penggunaan","Fitur yang dibutuhkan","Keamanan","Semua jawaban benar"],a:4,e:"Aplikasi yang baik perlu memperhatikan kebutuhan pengguna, kemudahan penggunaan, fitur yang relevan, dan keamanan."},
+{section:"Riset Pengguna",q:"Seorang siswa ingin membuat aplikasi kasir sederhana untuk UMKM. Sebelum membuat aplikasi tersebut, hal yang paling tepat dilakukan adalah ....",o:["Langsung menulis kode","Mencari tahu kebutuhan calon pengguna","Membeli komputer baru","Membuat iklan","Menentukan keuntungan terlebih dahulu"],a:1,e:"Menggali kebutuhan calon pengguna membantu menentukan fitur dan fungsi aplikasi yang benar-benar diperlukan."},
+{section:"Kewirausahaan",q:"Istilah entrepreneur berkaitan dengan seseorang yang mampu melihat peluang, mengorganisasi sumber daya, dan menciptakan nilai melalui usaha. Inti dari kewirausahaan adalah....",o:["Menghindari seluruh bentuk risiko dalam menjalankan usaha","Menunggu modal besar sebelum memulai usaha","Menciptakan nilai dengan memanfaatkan peluang dan sumber daya yang tersedia","Menjual produk sebanyak-banyaknya tanpa mempertimbangkan kebutuhan konsumen","Mengikuti usaha orang lain yang telah terbukti berhasil"],a:2,e:"Inti kewirausahaan adalah mengenali dan memanfaatkan peluang, mengelola sumber daya, serta menciptakan nilai. Wirausaha tetap perlu mengelola risiko, bukan menghindari semua risiko."},
+{section:"Kewirausahaan",q:"Kemandirian dalam berwirausaha bukan berarti seseorang harus bekerja seorang diri. Makna kemandirian yang paling tepat adalah....",o:["Tidak membutuhkan bantuan orang lain","Mampu mengambil keputusan dan bertanggung jawab atas keputusan tersebut","Menolak kritik dari orang lain","Menghindari kerja sama dengan pihak lain","Selalu mempertahankan pendapat sendiri"],a:1,e:"Mandiri berarti mampu menentukan keputusan dan bertanggung jawab atas konsekuensinya, tetapi tetap terbuka terhadap masukan dan kerja sama."}
+];
+const kidkEssays = [
+{section:"Soal Esai",q:"Andi memiliki usaha kecil menjual makanan ringan secara online. Pada awalnya penjualan cukup baik, tetapi dalam beberapa bulan terakhir jumlah pesanan menurun karena muncul banyak pesaing dengan produk serupa. Andi tidak langsung menghentikan usahanya. Ia melakukan evaluasi, meminta pendapat pelanggan, mempelajari strategi pesaing, dan mencoba memperbaiki produknya. Berdasarkan kasus tersebut, jelaskan minimal empat karakter wirausaha yang ditunjukkan Andi dan jelaskan penerapannya dalam menjalankan usaha!",e:"Panduan penilaian: sebutkan minimal empat karakter yang relevan, misalnya pantang menyerah (tidak langsung berhenti), evaluatif/introspektif (mengevaluasi usaha), terbuka terhadap kritik (meminta pendapat pelanggan), kreatif dan inovatif (memperbaiki produk), serta berorientasi pada peluang/persaingan (mempelajari strategi pesaing). Jelaskan bukti penerapan setiap karakter dari kasus."},
+{section:"Soal Esai",q:"Apa yang dimaksud dengan target pasar? Berikan satu contoh!",e:"Panduan penilaian: target pasar adalah kelompok konsumen tertentu yang menjadi sasaran penawaran atau pemasaran produk. Contoh: aplikasi kasir sederhana yang ditujukan kepada pemilik UMKM atau warung kecil."},
+{section:"Soal Esai",q:"Sebutkan minimal lima sumber ide dalam membuat suatu produk!",e:"Panduan penilaian: jawaban dapat mencakup masalah konsumen, kebutuhan dan keinginan pasar, hobi atau minat, pengalaman pribadi, perkembangan teknologi, tren, pengamatan lingkungan, masukan pelanggan, serta produk pesaing yang dapat dikembangkan."},
+{section:"Soal Esai",q:"Sebutkan dan jelaskan minimal empat aspek yang perlu diperhatikan dalam perencanaan suatu produk!",e:"Panduan penilaian: jelaskan minimal empat aspek seperti kebutuhan/masalah konsumen, target pasar, fungsi dan manfaat, desain dan kualitas bahan, harga/biaya, kemudahan penggunaan, keamanan, serta kelayakan produksi."},
+{section:"Soal Esai",q:"Apa yang dapat terjadi jika suatu produk dibuat tanpa melalui proses perencanaan yang baik? Jelaskan!",e:"Panduan penilaian: produk berisiko tidak sesuai kebutuhan pasar, fungsi atau kualitasnya buruk, biaya membengkak, harga tidak sesuai daya beli, sulit dipasarkan, dan berpotensi menimbulkan kerugian."}
+];
+
+let order=[],answers={},index=0,finished=false,student="",activeSubject="KK01",currentQuestions=questions;
 const $=id=>document.getElementById(id);
-function start(){student=$("student").value.trim();order=questions.map((_,i)=>i);answers={};index=0;finished=false;$("start").classList.add("hidden");$("result").classList.add("hidden");$("quiz").classList.remove("hidden");render()}
+
+function start(){
+ student=$("student").value.trim();activeSubject=$("subject").value;
+ currentQuestions=activeSubject==="KIDK"?[...kidkQuestions,...kidkEssays.map(x=>({...x,type:"essay"}))]:questions;
+ order=currentQuestions.map((_,i)=>i);answers={};index=0;finished=false;
+ $("start").classList.add("hidden");$("result").classList.add("hidden");$("quiz").classList.remove("hidden");
+ $("heroTitle").textContent=activeSubject==="KIDK"?"Kuis KIDK XII ACP":"Kuis KK01 — Jaringan Komputer";
+ render()
+}
 function render(){
- const q=questions[order[index]],chosen=answers[order[index]];
- $("section").textContent=q.section.toUpperCase();$("questionNo").textContent=`Soal ${index+1} dari ${questions.length}`;$("progress").style.width=((index+1)/questions.length*100)+"%";$("question").textContent=q.q;$("options").innerHTML="";$("feedback").className="hidden";$("feedback").textContent="";
- q.o.forEach((opt,i)=>{const b=document.createElement("button");b.className="option"+(chosen===i?" selected":"");b.innerHTML=`<span class="letter">${"ABCD"[i]}</span><span>${opt}</span>`;b.onclick=()=>{answers[order[index]]=i;render()};$("options").appendChild(b)});
- $("prev").disabled=index===0;$("next").disabled=chosen===undefined;$("next").textContent=index===questions.length-1?"Selesaikan kuis":"Berikutnya";
- if(chosen!==undefined){const f=$("feedback");f.className="feedback "+(chosen===q.a?"correct":"wrong");f.textContent=(chosen===q.a?"Jawaban benar. ":"Jawaban belum tepat. Jawaban yang benar: "+q.o[q.a]+". ")+q.e;}
+ const q=currentQuestions[order[index]],chosen=answers[order[index]],isEssay=q.type==="essay";
+ $("section").textContent=q.section.toUpperCase();
+ $("questionNo").textContent=`Soal ${index+1} dari ${currentQuestions.length}`;
+ $("progress").style.width=((index+1)/currentQuestions.length*100)+"%";
+ $("question").textContent=q.q;$("options").innerHTML="";$("feedback").className="hidden";$("feedback").textContent="";
+ if(isEssay){
+   const area=document.createElement("textarea");area.placeholder="Tuliskan jawaban esaimu di sini...";area.value=chosen||"";
+   area.addEventListener("input",()=>{answers[order[index]]=area.value;$("next").disabled=!area.value.trim()});
+   $("options").appendChild(area);
+ }else{
+   q.o.forEach((opt,i)=>{const b=document.createElement("button");b.className="option"+(chosen===i?" selected":"");b.innerHTML=`<span class="letter">${"ABCDE"[i]}</span><span>${opt}</span>`;b.onclick=()=>{answers[order[index]]=i;render()};$("options").appendChild(b)});
+ }
+ $("prev").disabled=index===0;
+ $("next").disabled=isEssay?!String(chosen||"").trim():chosen===undefined;
+ $("next").textContent=index===currentQuestions.length-1?"Selesaikan kuis":"Berikutnya";
+ if(chosen!==undefined&&!isEssay){
+   const f=$("feedback");f.className="feedback "+(chosen===q.a?"correct":"wrong");
+   f.textContent=(chosen===q.a?"Jawaban benar. ":"Jawaban belum tepat. Jawaban yang benar: "+q.o[q.a]+". ")+q.e;
+ }
 }
-function next(){if(index<questions.length-1){index++;render()}else showResult()}
+function next(){if(index<currentQuestions.length-1){index++;render()}else showResult()}
 function showResult(){
- $("quiz").classList.add("hidden");$("result").classList.remove("hidden");let correct=0;order.forEach(i=>{if(answers[i]===questions[i].a)correct++});let score=Math.round(correct/questions.length*100);
- $("greeting").textContent=student?`Hasil kuis ${student}`:"Hasil kuis kamu";$("score").textContent=`${score}/100`;$("summary").textContent=`Kamu menjawab ${correct} dari ${questions.length} soal dengan benar. ${score>=85?"Keren! Pemahamanmu sudah sangat baik.":score>=70?"Bagus! Tinggal pelajari lagi beberapa materi.":"Jangan menyerah. Baca pembahasan dan coba lagi, ya."}`;
- $("review").innerHTML="<h3>Pembahasan semua soal</h3>"+order.map((i,n)=>{const q=questions[i],ok=answers[i]===q.a;return `<div class="review-item"><strong>${n+1}. ${q.q}</strong><span style="color:${ok?"#168653":"#c43d4b"}">${ok?"Benar":"Jawaban kamu: "+(answers[i]===undefined?"Belum dijawab":q.o[answers[i]])}</span><br><b>Jawaban: ${q.o[q.a]}</b><br><span style="color:#647789">${q.e}</span></div>`}).join("");
- $("share").onclick=()=>{const t=`Hasil Kuis XII ACP${student?" - "+student:""}: ${correct}/${questions.length} benar (${score}/100).`;if(navigator.clipboard){navigator.clipboard.writeText(t).then(()=>$("share").textContent="Hasil disalin!").catch(()=>prompt("Salin hasil ini:",t))}else prompt("Salin hasil ini:",t)};
+ $("quiz").classList.add("hidden");$("result").classList.remove("hidden");
+ const mc= currentQuestions.filter(q=>q.type!=="essay");
+ let correct=0;mc.forEach((q,i)=>{const originalIndex=currentQuestions.indexOf(q);if(answers[originalIndex]===q.a)correct++});
+ let score=Math.round(correct/mc.length*100);
+ const essayCount=currentQuestions.length-mc.length;
+ $("greeting").textContent=student?`Hasil ${activeSubject} — ${student}`:`Hasil ${activeSubject}`;
+ $("score").textContent=`${score}/100`;
+ $("summary").textContent=`Pilihan ganda: ${correct} dari ${mc.length} benar. ${essayCount?`Kamu juga mengisi ${currentQuestions.filter(q=>q.type==="essay"&&String(answers[currentQuestions.indexOf(q)]||"").trim()).length} dari ${essayCount} soal esai. Esai belum dinilai otomatis; gunakan panduan penilaian di bawah untuk memeriksa jawaban.`:""} ${score>=85?"Keren! Pemahamanmu sudah sangat baik.":score>=70?"Bagus! Tinggal pelajari lagi beberapa materi.":"Jangan menyerah. Baca pembahasan dan coba lagi, ya."}`;
+ $("review").innerHTML="<h3>Pembahasan dan tinjauan jawaban</h3>"+currentQuestions.map((q,n)=>{
+   const ans=answers[n],essay=q.type==="essay";
+   if(essay)return `<div class="review-item"><strong>${n+1}. ${q.q}</strong><span style="color:#647789">Jawaban esai kamu:</span><p style="white-space:pre-wrap">${escapeHtml(ans||"Belum dijawab")}</p><b>Panduan jawaban / penilaian:</b><br><span style="color:#647789">${q.e}</span></div>`;
+   const ok=ans===q.a;
+   return `<div class="review-item"><strong>${n+1}. ${q.q}</strong><span style="color:${ok?"#168653":"#c43d4b"}">${ok?"Benar":"Jawaban kamu: "+(ans===undefined?"Belum dijawab":q.o[ans])}</span><br><b>Jawaban: ${q.o[q.a]}</b><br><span style="color:#647789">${q.e}</span></div>`;
+ }).join("");
+ $("share").onclick=()=>{const t=`Hasil Kuis ${activeSubject}${student?" - "+student:""}: ${correct}/${mc.length} benar (${score}/100).`;if(navigator.clipboard){navigator.clipboard.writeText(t).then(()=>$("share").textContent="Hasil disalin!").catch(()=>prompt("Salin hasil ini:",t))}else prompt("Salin hasil ini:",t)};
 }
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("subject").addEventListener("change",()=>{
+ const isKidk = $("subject").value==="KIDK";
+ $("subjectPill").textContent=isKidk?"12 PG + 5 ESAI":"35 SOAL • PILIHAN GANDA";
+ $("subjectInfo").textContent=isKidk?"12 soal pilihan ganda dan 5 soal esai. Nilai otomatis dihitung dari pilihan ganda; esai dilengkapi panduan penilaian.":"35 soal pilihan ganda tentang perangkat jaringan, VLAN, dan routing.";
+});
 $("begin").onclick=start;$("prev").onclick=()=>{if(index>0){index--;render()}};$("next").onclick=next;$("retry").onclick=()=>{$("result").classList.add("hidden");$("start").classList.remove("hidden")};
 </script>
 </body></html>
