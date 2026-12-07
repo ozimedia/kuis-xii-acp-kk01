@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102a43">
+<title>Kuis XII ACP — Jaringan Komputer</title>
+<style>
+:root{--navy:#102a43;--blue:#1769aa;--cyan:#dff3ff;--bg:#f3f7fb;--ink:#182b3a;--muted:#647789;--line:#dce6ef;--green:#168653;--red:#c43d4b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(135deg,#102a43,#1769aa);color:white;padding:34px 18px 42px}
+.hero{max-width:850px;margin:auto}.eyebrow{font-size:12px;letter-spacing:1.8px;text-transform:uppercase;opacity:.8;font-weight:700}
+h1{font-size:clamp(27px,5vw,42px);line-height:1.1;margin:10px 0}.hero p{color:#e3f2ff;margin:8px 0 0;line-height:1.6}
+main{max-width:850px;margin:-20px auto 50px;padding:0 14px}.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 10px 30px #17324d0c}
+.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.pill{background:var(--cyan);color:#14527d;padding:7px 11px;border-radius:30px;font-size:12px;font-weight:700}
+input[type=text]{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:10px;font:inherit;margin-top:8px;outline-color:var(--blue)}
+.progress-wrap{height:8px;background:#e8eef4;border-radius:20px;overflow:hidden;margin:17px 0 8px}.progress{height:100%;width:0;background:#2385ca;transition:width .2s}
+#questionNo{font-size:13px;color:var(--muted);font-weight:700}#question{font-size:21px;line-height:1.45;margin:12px 0 18px}
+.options{display:grid;gap:10px}.option{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:white;border:1.5px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;font:inherit;color:var(--ink);transition:.15s}
+.option:hover{border-color:#7db6df;background:#f7fbff}.option.selected{border-color:var(--blue);background:#edf7ff}.letter{flex:0 0 28px;height:28px;border-radius:8px;background:#edf2f7;display:grid;place-items:center;font-weight:800;color:#36536b;font-size:13px}
+.option.selected .letter{background:var(--blue);color:white}.option:disabled{cursor:default;opacity:1}
+.actions{display:flex;justify-content:space-between;gap:10px;margin-top:20px;flex-wrap:wrap}
+button.primary,button.secondary{border:0;border-radius:10px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer}
+.primary{background:var(--blue);color:white}.primary:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#edf2f7;color:#29445a}
+.feedback{margin-top:14px;border-radius:10px;padding:13px;line-height:1.5;font-size:14px}.correct{background:#eaf8f0;color:#12683f}.wrong{background:#fff0f1;color:#9f2634}
+.hidden{display:none!important}.result{text-align:center}.score{font-size:54px;font-weight:850;color:var(--blue);margin:10px 0}.result h2{margin:4px}.result p{color:var(--muted);line-height:1.6}
+.review{text-align:left;margin-top:24px}.review-item{border-top:1px solid var(--line);padding:14px 0;line-height:1.5}.review-item strong{display:block;margin-bottom:5px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:0 15px 28px}
+@media(min-width:650px){.panel{padding:26px}#question{font-size:23px}}
+</style>
+</head>
+<body>
+<header><div class="hero"><div class="eyebrow">Latihan ujian • Kelas XII ACP</div><h1>Kuis Jaringan Komputer</h1><p>35 soal pilihan ganda tentang perangkat jaringan, VLAN, dan routing. Kerjakan, lihat nilai, lalu pelajari pembahasannya.</p></div></header>
+<main>
+<section class="panel" id="start">
+ <div class="topline"><span class="pill">35 SOAL • PILIHAN GANDA</span><span class="pill">Bisa dibuka di HP & komputer</span></div>
+ <label for="student" style="display:block;margin-top:18px;font-weight:700">Nama peserta (opsional)</label>
+ <input id="student" type="text" maxlength="50" placeholder="Masukkan nama kamu">
+ <p style="color:var(--muted);font-size:14px;line-height:1.6">Pilih satu jawaban pada setiap soal. Setelah selesai, nilai dan pembahasan akan muncul di perangkatmu.</p>
+ <button class="primary" id="begin">Mulai kuis</button>
+</section>
+<section class="panel hidden" id="quiz">
+ <div class="topline"><span class="pill" id="section">PERANGKAT JARINGAN</span><span id="questionNo">Soal 1 dari 35</span></div>
+ <div class="progress-wrap"><div class="progress" id="progress"></div></div>
+ <div id="question"></div><div class="options" id="options"></div><div id="feedback" class="hidden"></div>
+ <div class="actions"><button class="secondary" id="prev">Sebelumnya</button><button class="primary" id="next" disabled>Berikutnya</button></div>
+</section>
+<section class="panel hidden result" id="result">
+ <span class="pill">KUIS SELESAI</span><h2 id="greeting">Hasil kuis</h2><div class="score" id="score">0/100</div><p id="summary"></p>
+ <div class="actions" style="justify-content:center"><button class="primary" id="retry">Ulangi kuis</button><button class="secondary" id="share">Salin hasil</button></div>
+ <div class="review" id="review"></div>
+</section>
+</main>
+<footer>Kuis latihan XII ACP • Materi jaringan komputer</footer>
+<script>
+const questions = [
+{section:"Perangkat Jaringan",q:"Perangkat jaringan yang berfungsi menghubungkan beberapa komputer dalam satu jaringan LAN adalah ....",o:["Router","Switch","Repeater","Modem"],a:1,e:"Switch menghubungkan beberapa perangkat dalam satu jaringan LAN dan meneruskan data ke perangkat tujuan."},
+{section:"Perangkat Jaringan",q:"Perangkat yang digunakan untuk menghubungkan dua jaringan atau lebih yang berbeda adalah ....",o:["Hub","Access Point","Router","NIC"],a:2,e:"Router menghubungkan jaringan yang berbeda dan meneruskan paket berdasarkan alamat IP."},
+{section:"Perangkat Jaringan",q:"Perangkat yang berfungsi menghubungkan perangkat wireless ke jaringan adalah ....",o:["Access Point","Repeater","Switch","Patch panel"],a:0,e:"Access Point menyediakan koneksi nirkabel agar perangkat seperti laptop dan HP dapat terhubung ke jaringan."},
+{section:"Perangkat Jaringan",q:"NIC pada komputer berfungsi sebagai ....",o:["Penguat sinyal Wi-Fi","Penghubung komputer ke jaringan","Penyimpan data jaringan","Pengatur daya komputer"],a:1,e:"NIC (Network Interface Card) menyediakan antarmuka agar komputer dapat terhubung ke jaringan."},
+{section:"Perangkat Jaringan",q:"Perangkat yang berfungsi memperkuat atau memperpanjang jangkauan sinyal jaringan disebut ....",o:["Router","Switch","Repeater","Bridge"],a:2,e:"Repeater menerima dan meregenerasi sinyal agar jangkauannya dapat diperpanjang."},
+{section:"Perangkat Jaringan",q:"Kabel yang umum digunakan untuk menghubungkan komputer dengan switch adalah ....",o:["Kabel coaxial","Kabel UTP","Kabel fiber optik khusus","Kabel HDMI"],a:1,e:"Kabel UTP umum digunakan pada jaringan Ethernet LAN untuk menghubungkan komputer ke switch."},
+{section:"Perangkat Jaringan",q:"Konektor yang umum digunakan pada kabel UTP untuk jaringan Ethernet adalah ....",o:["USB-C","BNC","RJ45","HDMI"],a:2,e:"Konektor modular 8P8C yang umum disebut RJ45 digunakan pada kabel Ethernet berbasis twisted pair."},
+{section:"Perangkat Jaringan",q:"Perangkat yang berfungsi menghubungkan jaringan komputer ke jaringan ISP atau internet adalah ....",o:["Router","Repeater","NIC","Access Point saja"],a:0,e:"Router menghubungkan jaringan lokal ke jaringan lain, termasuk koneksi menuju ISP."},
+{section:"Perangkat Jaringan",q:"Switch jaringan tradisional bekerja terutama pada layer ....",o:["Layer 1 (Physical)","Layer 2 (Data Link)","Layer 3 (Network)","Layer 4 (Transport)"],a:1,e:"Switch Layer 2 meneruskan frame berdasarkan MAC Address pada Data Link Layer."},
+{section:"Perangkat Jaringan",q:"Router bekerja terutama pada layer ....",o:["Layer 1 (Physical)","Layer 2 (Data Link)","Layer 3 (Network)","Layer 7 (Application)"],a:2,e:"Router menggunakan alamat IP untuk menentukan jalur paket pada Network Layer."},
+{section:"VLAN",q:"VLAN merupakan singkatan dari ....",o:["Virtual Local Area Network","Variable Local Access Node","Virtual Link Access Network","Visual Local Area Network"],a:0,e:"VLAN adalah singkatan dari Virtual Local Area Network."},
+{section:"VLAN",q:"Fungsi utama VLAN adalah ....",o:["Mempercepat prosesor komputer","Memisahkan jaringan secara logis","Mengganti alamat MAC perangkat","Memperbesar kapasitas hard disk"],a:1,e:"VLAN membagi satu infrastruktur jaringan fisik menjadi beberapa jaringan logis."},
+{section:"VLAN",q:"VLAN dapat digunakan untuk memisahkan jaringan berdasarkan ....",o:["Warna kabel saja","Merek komputer","Kelompok atau departemen pengguna","Ukuran monitor"],a:2,e:"VLAN dapat memisahkan kelompok seperti guru, siswa, staf, atau bagian administrasi."},
+{section:"VLAN",q:"Contoh penerapan VLAN di sekolah adalah ....",o:["Menyatukan semua perangkat tanpa aturan","Memisahkan jaringan Guru dan Siswa","Mengganti semua komputer dengan laptop","Mematikan jaringan laboratorium"],a:1,e:"Jaringan guru dan siswa dapat ditempatkan pada VLAN berbeda agar aksesnya dapat diatur."},
+{section:"VLAN",q:"Dengan menggunakan VLAN, beberapa jaringan logis dapat dibuat dalam ....",o:["Satu switch fisik","Satu kabel listrik","Satu komputer saja","Satu konektor RJ45"],a:0,e:"Satu switch yang mendukung VLAN dapat membagi port-portnya ke beberapa jaringan logis."},
+{section:"VLAN",q:"VLAN ID digunakan untuk ....",o:["Mengukur kecepatan internet","Memberikan identitas nomor pada VLAN","Menentukan panjang kabel","Mengganti alamat IP publik"],a:1,e:"VLAN ID adalah nomor identitas yang membedakan satu VLAN dari VLAN lainnya."},
+{section:"VLAN",q:"VLAN dapat membantu meningkatkan keamanan jaringan karena ....",o:["Semua pengguna otomatis menjadi administrator","Memisahkan jaringan dan membatasi komunikasi antarkelompok","Menghilangkan kebutuhan kata sandi","Membuat internet selalu lebih cepat"],a:1,e:"Segmentasi VLAN membatasi komunikasi langsung antarkelompok; aturan akses tambahan dapat diterapkan melalui routing dan ACL."},
+{section:"VLAN",q:"Port switch yang digunakan untuk membawa beberapa VLAN sekaligus disebut ....",o:["Access port","Console port","Trunk port","PoE port"],a:2,e:"Trunk port membawa lalu lintas dari beberapa VLAN melalui satu link."},
+{section:"VLAN",q:"Port access pada switch biasanya digunakan untuk ....",o:["Menghubungkan perangkat akhir ke satu VLAN","Membawa seluruh VLAN ke switch lain","Menghubungkan dua ISP","Mengatur alamat DNS publik"],a:0,e:"Port access biasanya menjadi port untuk perangkat akhir dan ditetapkan ke satu VLAN."},
+{section:"VLAN",q:"Trunk port biasanya digunakan untuk menghubungkan ....",o:["Mouse dengan komputer","Dua switch atau switch dengan router","Monitor dengan CPU","Printer dengan stopkontak"],a:1,e:"Trunk mengangkut beberapa VLAN, misalnya pada link antarswitch atau link switch ke router."},
+{section:"VLAN",q:"Standar yang umum digunakan untuk tagging VLAN pada Ethernet adalah ....",o:["IEEE 802.11","IEEE 802.1Q","IEEE 802.15","IEEE 802.3af"],a:1,e:"IEEE 802.1Q mendefinisikan penandaan VLAN pada frame Ethernet."},
+{section:"VLAN",q:"Jika VLAN 10 digunakan untuk jaringan Guru dan VLAN 20 untuk jaringan Siswa, tujuan konfigurasi tersebut adalah ....",o:["Menyatukan semua perangkat dalam satu VLAN","Memisahkan jaringan Guru dan Siswa","Menghapus alamat IP perangkat","Mengubah kabel UTP menjadi fiber"],a:1,e:"VLAN 10 dan VLAN 20 memisahkan kedua kelompok secara logis agar akses dapat dikelola."},
+{section:"VLAN",q:"Agar perangkat dari VLAN yang berbeda dapat saling berkomunikasi, diperlukan ....",o:["Repeater","Hub","Router atau Layer 3 Switch","Konektor RJ45 tambahan saja"],a:2,e:"Komunikasi antar-VLAN membutuhkan perangkat Layer 3, seperti router atau switch Layer 3."},
+{section:"VLAN",q:"Komunikasi antar-VLAN disebut ....",o:["Inter-VLAN Routing","Static Switching","Port Mirroring","Network Bridging"],a:0,e:"Inter-VLAN Routing adalah proses meneruskan paket antara jaringan VLAN yang berbeda."},
+{section:"VLAN",q:"Perangkat yang dapat digunakan untuk melakukan Inter-VLAN Routing adalah ....",o:["Repeater dan hub","Router atau Layer 3 Switch","NIC dan konektor RJ45","Modem dan patch panel"],a:1,e:"Router maupun Layer 3 Switch dapat melakukan routing antarjaringan VLAN."},
+{section:"Routing",q:"Routing adalah proses ....",o:["Menyimpan file ke hard disk","Menentukan jalur pengiriman paket data ke tujuan","Mengubah sinyal digital menjadi suara","Membuat konektor kabel"],a:1,e:"Routing memilih jalur agar paket data dapat mencapai jaringan tujuan."},
+{section:"Routing",q:"Perangkat yang memiliki fungsi utama melakukan routing adalah ....",o:["Router","Repeater","Hub","Access Point"],a:0,e:"Router meneruskan paket antarjaringan berdasarkan informasi alamat IP dan tabel routing."},
+{section:"Routing",q:"Informasi mengenai jalur menuju jaringan tujuan disimpan dalam ....",o:["MAC Address Table saja","Routing Table","DNS Cache saja","ARP Request"],a:1,e:"Routing Table berisi informasi jaringan tujuan, next hop, dan antarmuka atau jalur yang digunakan."},
+{section:"Routing",q:"Routing yang dilakukan dengan memasukkan jalur secara manual oleh administrator disebut ....",o:["Dynamic Routing","Default Switching","Static Routing","Adaptive Bridging"],a:2,e:"Static Routing dikonfigurasi secara manual oleh administrator jaringan."},
+{section:"Routing",q:"Routing yang menggunakan protokol untuk mempelajari jalur secara otomatis disebut ....",o:["Static Routing","Dynamic Routing","Direct Cabling","Port Forwarding"],a:1,e:"Dynamic Routing memakai protokol routing untuk bertukar informasi dan mempelajari rute."},
+{section:"Routing",q:"Manakah yang merupakan contoh protokol dynamic routing?",o:["RIP","HTTP","FTP","DHCP"],a:0,e:"RIP (Routing Information Protocol) adalah salah satu protokol dynamic routing."},
+{section:"Routing",q:"Contoh lain protokol dynamic routing yang banyak digunakan pada jaringan adalah ....",o:["SMTP","OSPF","HTML","SNMP"],a:1,e:"OSPF (Open Shortest Path First) adalah protokol routing dinamis yang banyak digunakan."},
+{section:"Routing",q:"Default route digunakan ketika ....",o:["Router menemukan rute yang paling spesifik","Tidak ada rute yang lebih spesifik menuju tujuan","Komputer tidak memiliki NIC","Switch kehabisan port"],a:1,e:"Default route menjadi pilihan ketika tabel routing tidak memiliki rute yang lebih spesifik untuk tujuan paket."},
+{section:"Routing",q:"Alamat 0.0.0.0/0 pada routing IPv4 biasanya menunjukkan ....",o:["Alamat loopback","Alamat broadcast","Default route","Alamat multicast"],a:2,e:"0.0.0.0/0 adalah prefix yang mencakup semua alamat IPv4 dan digunakan sebagai default route."},
+{section:"Routing",q:"Administrator memiliki VLAN 10 dan VLAN 20. Agar kedua VLAN dapat berkomunikasi, konfigurasi yang diperlukan adalah ....",o:["Mengaktifkan repeater pada kedua VLAN","Mengonfigurasi Inter-VLAN Routing pada router atau Layer 3 Switch","Mengganti semua kabel menjadi coaxial","Memberi kedua VLAN ID yang sama"],a:1,e:"Router atau Layer 3 Switch perlu dikonfigurasi untuk merutekan paket antara VLAN 10 dan VLAN 20."}
+];
+let order=[],answers={},index=0,finished=false,student="";
+const $=id=>document.getElementById(id);
+function start(){student=$("student").value.trim();order=questions.map((_,i)=>i);answers={};index=0;finished=false;$("start").classList.add("hidden");$("result").classList.add("hidden");$("quiz").classList.remove("hidden");render()}
+function render(){
+ const q=questions[order[index]],chosen=answers[order[index]];
+ $("section").textContent=q.section.toUpperCase();$("questionNo").textContent=`Soal ${index+1} dari ${questions.length}`;$("progress").style.width=((index+1)/questions.length*100)+"%";$("question").textContent=q.q;$("options").innerHTML="";$("feedback").className="hidden";$("feedback").textContent="";
+ q.o.forEach((opt,i)=>{const b=document.createElement("button");b.className="option"+(chosen===i?" selected":"");b.innerHTML=`<span class="letter">${"ABCD"[i]}</span><span>${opt}</span>`;b.onclick=()=>{answers[order[index]]=i;render()};$("options").appendChild(b)});
+ $("prev").disabled=index===0;$("next").disabled=chosen===undefined;$("next").textContent=index===questions.length-1?"Selesaikan kuis":"Berikutnya";
+ if(chosen!==undefined){const f=$("feedback");f.className="feedback "+(chosen===q.a?"correct":"wrong");f.textContent=(chosen===q.a?"Jawaban benar. ":"Jawaban belum tepat. Jawaban yang benar: "+q.o[q.a]+". ")+q.e;}
+}
+function next(){if(index<questions.length-1){index++;render()}else showResult()}
+function showResult(){
+ $("quiz").classList.add("hidden");$("result").classList.remove("hidden");let correct=0;order.forEach(i=>{if(answers[i]===questions[i].a)correct++});let score=Math.round(correct/questions.length*100);
+ $("greeting").textContent=student?`Hasil kuis ${student}`:"Hasil kuis kamu";$("score").textContent=`${score}/100`;$("summary").textContent=`Kamu menjawab ${correct} dari ${questions.length} soal dengan benar. ${score>=85?"Keren! Pemahamanmu sudah sangat baik.":score>=70?"Bagus! Tinggal pelajari lagi beberapa materi.":"Jangan menyerah. Baca pembahasan dan coba lagi, ya."}`;
+ $("review").innerHTML="<h3>Pembahasan semua soal</h3>"+order.map((i,n)=>{const q=questions[i],ok=answers[i]===q.a;return `<div class="review-item"><strong>${n+1}. ${q.q}</strong><span style="color:${ok?"#168653":"#c43d4b"}">${ok?"Benar":"Jawaban kamu: "+(answers[i]===undefined?"Belum dijawab":q.o[answers[i]])}</span><br><b>Jawaban: ${q.o[q.a]}</b><br><span style="color:#647789">${q.e}</span></div>`}).join("");
+ $("share").onclick=()=>{const t=`Hasil Kuis XII ACP${student?" - "+student:""}: ${correct}/${questions.length} benar (${score}/100).`;if(navigator.clipboard){navigator.clipboard.writeText(t).then(()=>$("share").textContent="Hasil disalin!").catch(()=>prompt("Salin hasil ini:",t))}else prompt("Salin hasil ini:",t)};
+}
+$("begin").onclick=start;$("prev").onclick=()=>{if(index>0){index--;render()}};$("next").onclick=next;$("retry").onclick=()=>{$("result").classList.add("hidden");$("start").classList.remove("hidden")};
+</script>
+</body></html>
